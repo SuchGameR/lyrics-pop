@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>lyrics-pop ♪ 韻踏みライティングツール</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+JP:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <script type="module" src="/src/main.ts" defer></script>
+  </head>
+
+  <body>
+    <div id="app">
+      <!-- Loading Overlay -->
+      <div id="loading-overlay" class="loading-overlay">
+        <div class="loader-content">
+          <div class="loading-spinner large"></div>
+          <p>日本語解析用辞書をロード中...</p>
+          <span class="loading-subtext">これには数秒かかる場合があります</span>
+        </div>
+      </div>
+
+      <!-- Toolbar -->
+      <header id="toolbar" class="toolbar" data-tauri-drag-region>
+        <div class="toolbar-left">
+          <div class="toolbar-brand">
+            <svg class="brand-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Musical notes with pop style -->
+              <g clip-path="url(#clip0_brand)">
+                <!-- First note -->
+                <circle cx="7" cy="16" r="3" fill="currentColor" opacity="0.9"/>
+                <rect x="9" y="2" width="1.5" height="14" fill="currentColor" opacity="0.85" rx="0.75"/>
+                <!-- Second note connected -->
+                <circle cx="15" cy="14" r="3" fill="currentColor" opacity="0.9"/>
+                <rect x="17" y="4" width="1.5" height="10" fill="currentColor" opacity="0.85" rx="0.75"/>
+                <!-- Connecting beam with pop effect -->
+                <path d="M 10.5 4 Q 14 2 18.5 4" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" opacity="0.8"/>
+                <!-- Pop burst circle -->
+                <circle cx="20" cy="8" r="2.5" fill="none" stroke="currentColor" stroke-width="1" opacity="0.6"/>
+                <circle cx="20" cy="8" r="1.8" fill="none" stroke="currentColor" stroke-width="0.8" opacity="0.4"/>
+              </g>
+              <defs>
+                <clipPath id="clip0_brand">
+                  <rect width="24" height="24" fill="white"/>
+                </clipPath>
+              </defs>
+            </svg>
+            <span class="brand-name">Lyrics-P0P</span>
+          </div>
+
+          <!-- Navigation Menu -->
+          <div class="nav-menu-container">
+            <button id="btn-nav-menu" class="nav-menu-toggle-btn" title="ナビゲーション">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><line x1="2" y1="4" x2="14" y2="4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="2" y1="8" x2="14" y2="8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="2" y1="12" x2="14" y2="12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </button>
+            <div id="nav-dropdown-menu" class="nav-dropdown-menu">
+              <button id="btn-new" class="nav-menu-item">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3 1h7l3 3v9a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2z" stroke="currentColor" stroke-width="1.5"/><path d="M8 6v4M6 8h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                <span>新規作成</span>
+              </button>
+              <button id="btn-open" class="nav-menu-item">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M2 4h4l2 2h6v7a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z" stroke="currentColor" stroke-width="1.5"/></svg>
+                <span>ファイルを開く</span>
+              </button>
+              <button id="btn-save" class="nav-menu-item">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M12 14H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h6l4 4v6a2 2 0 0 1-2 2z" stroke="currentColor" stroke-width="1.5"/><path d="M10 14v-4H6v4" stroke="currentColor" stroke-width="1.5"/><path d="M6 2v3h4" stroke="currentColor" stroke-width="1.5"/></svg>
+                <span>保存</span>
+              </button>
+              <div class="nav-menu-divider"></div>
+              <button id="btn-tpl-verse" class="nav-menu-item">
+                <span>+ Verse</span>
+              </button>
+              <button id="btn-tpl-chorus" class="nav-menu-item">
+                <span>+ Chorus</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="toolbar-right">
+          <!-- Split screen toggle -->
+
+          <div class="window-controls">
+            <button id="btn-minimize" class="window-control-btn" title="最小化">
+              <svg width="14" height="14" viewBox="0 0 12 12" fill="none"><line x1="2" y1="6" x2="10" y2="6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </button>
+            <button id="btn-maximize" class="window-control-btn" title="最大化">
+              <svg width="14" height="14" viewBox="0 0 12 12" fill="none"><rect x="2" y="2" width="8" height="8" stroke="currentColor" stroke-width="1.5"/></svg>
+            </button>
+            <button id="btn-close" class="window-control-btn close-btn" title="閉じる">
+              <svg width="14" height="14" viewBox="0 0 12 12" fill="none"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div class="toolbar-divider">
+        <div class="toolbar-controls">
+            <div class="toolbar-toggle-wrapper">
+              <label class="toggle-label">レイアウト:</label>
+              <div class="segmented-control">
+                <button id="btn-layout-editor" class="seg-btn">入力のみ</button>
+                <button id="btn-layout-double" class="seg-btn">漢字プレビュー</button>
+                <button id="btn-layout-triple" class="seg-btn active">かな3分割</button>
+              </div>
+            </div>
+  
+            <!-- Analysis Mode Selection -->
+            <div class="toolbar-select-wrapper">
+              <label for="analysis-mode">区切り方式:</label>
+              <select id="analysis-mode">
+                <option value="word" selected>単語区切り</option>
+                <option value="mora">自動モーラ</option>
+                <option value="plain">同じ箇所を単純にハイライト</option>
+              </select>
+            </div>
+  
+            <!-- Rhyme sensitivity -->
+            <div class="toolbar-select-wrapper">
+              <label for="rhyme-length">韻の長さ:</label>
+              <select id="rhyme-length">
+                <option value="auto" selected>自動</option>
+                <option value="2">2モーラ</option>
+                <option value="3">3モーラ</option>
+                <option value="4">4モーラ</option>
+              </select>
+            </div>
+          </div>
+      </div>
+
+      <!-- Main Content -->
+      <main id="main-content" class="main-content">
+        <!-- 3-Column Layout: Editor + Previews -->
+        <section id="editor-layout" class="editor-layout layout-triple">
+          
+          <!-- Column 1: Pure Editor -->
+          <div id="pane-editor" class="editor-pane">
+            <div class="pane-header">
+              <span class="pane-title">エディタ</span>
+              <div class="editor-stats">
+                <span id="line-count">0 行</span>
+                <span class="stat-separator">|</span>
+                <span id="char-count">0 文字</span>
+              </div>
+            </div>
+            <div class="pane-body editor-container">
+              <div id="editor-bg-lines" class="editor-bg-lines"></div>
+              <div id="editor-line-numbers" class="line-numbers"></div>
+              <textarea id="lyrics-input" class="lyrics-input-plain" placeholder="スペースを入れると手動で単語を区切ることもできます。&#10;&#10;例：&#10;午前 ２時　月も 凍る ほど 静か&#10;転がる 残骸　案外 雑魚い な" spellcheck="false"></textarea>
+            </div>
+          </div>
+
+          <!-- Column 2: Kanji Rhyme Preview -->
+          <div id="pane-original" class="editor-pane">
+            <div class="pane-header">
+              <span class="pane-title">漢字&韻</span>
+            </div>
+            <div class="pane-body">
+              <div id="lyrics-display-original" class="lyrics-display-preview"></div>
+            </div>
+          </div>
+
+          <!-- Column 3: Kana Rhyme Preview -->
+          <div id="pane-kana" class="editor-pane">
+            <div class="pane-header">
+              <span class="pane-title">かな&韻</span>
+            </div>
+            <div class="pane-body">
+              <div id="lyrics-display-kana" class="lyrics-display-preview"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Sidebar -->
+        <aside id="sidebar" class="sidebar">
+          <div class="sidebar-header">
+            <h2 class="sidebar-title">作詞アシスタント</h2>
+            <span class="sidebar-badge" id="rhyme-count">0</span>
+          </div>
+
+          <!-- Tabs or stacked sections for suggestions -->
+          <!-- 1. Cursor line suggestions -->
+          <div class="sidebar-section">
+            <div class="sidebar-section-header">
+              <span class="section-icon">🎯</span>
+              <span>選択中の行の韻候補</span>
+            </div>
+            <div id="rhyme-suggestions" class="rhyme-suggestions">
+              <div class="empty-state">
+                <span class="empty-icon">✍️</span>
+                <p>歌詞を入力すると候補が表示されます</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="sidebar-divider"></div>
+
+          <!-- 2. Global lyric suggestion (NEW) -->
+          <div class="sidebar-section">
+            <div class="sidebar-section-header">
+              <span class="section-icon">💎</span>
+              <span>歌詞全体の韻候補</span>
+            </div>
+            <div id="global-rhyme-suggestions" class="rhyme-suggestions">
+              <div class="empty-state">
+                <span class="empty-icon">✨</span>
+                <p>全体から踏める韻を自動ロードします</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="sidebar-divider"></div>
+
+          <!-- 3. Wikipedia Auto suggestions -->
+          <div class="sidebar-section">
+            <div class="sidebar-section-header">
+              <span class="section-icon">🌐</span>
+              <span>Wikipedia自動サジェスト</span>
+            </div>
+            <div class="wiki-search">
+              <div class="search-input-wrapper">
+                <svg class="search-icon" width="12" height="12" viewBox="0 0 14 14" fill="none"><circle cx="6" cy="6" r="4.5" stroke="currentColor" stroke-width="1.5"/><path d="M9.5 9.5L13 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                <input id="wiki-search-input" type="text" class="wiki-input" placeholder="手動で類義語やキーワードを検索..." />
+              </div>
+              <div id="wiki-results" class="wiki-results">
+                <div class="empty-state small">
+                  <p>入力に合わせた言葉が自動ロードされます</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sidebar-divider"></div>
+
+          <!-- 4. Color map -->
+          <div class="sidebar-section">
+            <div class="sidebar-section-header">
+              <span class="section-icon">🎨</span>
+              <span>検出された韻カラーマップ</span>
+            </div>
+            <div id="rhyme-color-map" class="rhyme-color-map">
+              <div class="empty-state small">
+                <p>韻が検出されるとカラーが表示されます</p>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </main>
+    </div>
+  </body>
+</html>
+
+
+
